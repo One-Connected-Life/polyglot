@@ -145,4 +145,20 @@ RSpec.describe "Translate", type: :request do
     post translate_path, params: { text: "hond", capture: "0" }
     expect(response).to have_http_status(:ok)
   end
+
+  # #19 — Spanish as an extra input language (live listening practice).
+  it "offers Spanish in the input-language toggle" do
+    get new_translate_path
+    expect(response.body).to include('value="es"')
+    expect(response.body).to include("Spanish")
+  end
+
+  it "passes Spanish through to the Translator" do
+    expect(Translator).to receive(:new)
+      .with(user, "el perro", input_language: "es")
+      .and_return(instance_double(Translator, call: [{ "target" => "hond", "source" => "dog" }]))
+
+    post translate_path, params: { text: "el perro", capture: "0", input_language: "es" }
+    expect(response).to have_http_status(:ok)
+  end
 end

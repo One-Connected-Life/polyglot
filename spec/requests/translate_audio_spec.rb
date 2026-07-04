@@ -72,6 +72,18 @@ RSpec.describe "Translate audio", type: :request do
     expect(user.recordings.last.language).to eq("en")
   end
 
+  # #19 — Spanish listening practice: the clip is transcribed as Spanish.
+  it "transcribes in Spanish when the toggle says so" do
+    expect(Transcriber).to receive(:new).with(language: "es").and_call_original
+    allow_any_instance_of(Transcriber).to receive(:call).and_return("el perro corre")
+    stub_translator([{ "target" => "hond", "source" => "dog" }])
+
+    post translate_path, params: { audio: audio_upload, capture: "1", input_language: "es" }
+
+    expect(response).to have_http_status(:ok)
+    expect(user.recordings.last.language).to eq("es")
+  end
+
   it "defaults the transcription language to the user's target language (Dutch)" do
     expect(Transcriber).to receive(:new).with(language: "nl").and_call_original
     allow_any_instance_of(Transcriber).to receive(:call).and_return("brood")

@@ -14,6 +14,11 @@ class Translation < ApplicationRecord
   # until we verify them and switch them on.
   SURFACED = %w[nl en].freeze
 
+  # Extra languages offered as Translate INPUT beyond the user's own pair — for
+  # listening practice in a third language (#19: Spanish World-Cup commentary).
+  # Whisper's multilingual model and the Translator prompt handle any code here.
+  EXTRA_INPUT = %w[es].freeze
+
   # Languages that use non-Latin scripts — these get a transliteration alongside IPA.
   NON_LATIN = %w[ru].freeze
 
