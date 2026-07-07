@@ -66,8 +66,10 @@ class Translation < ApplicationRecord
   end
 
   # Everything that should be graded correct when this translation is the answer.
+  # A slash in the text ("beautiful / nice") offers variants — each grades correct.
   def accepted_answers
-    [text, *alternate_list]
+    variants = text.include?("/") ? text.split("/").map(&:strip).reject(&:blank?) : []
+    [text, *variants, *alternate_list].uniq
   end
 
   # "het brood" when an article is set, otherwise just the word.

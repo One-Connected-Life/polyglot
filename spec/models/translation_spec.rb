@@ -52,4 +52,26 @@ RSpec.describe Translation, type: :model do
       expect(build(:translation, language: "ru").non_latin?).to be true
     end
   end
+
+  describe "#accepted_answers" do
+    it "returns the text itself when there are no alternates" do
+      t = build(:translation, text: "bread", alternates: nil)
+      expect(t.accepted_answers).to eq(["bread"])
+    end
+
+    it "includes pipe-separated alternates" do
+      t = build(:translation, text: "bread", alternates: "loaf | bun")
+      expect(t.accepted_answers).to eq(["bread", "loaf", "bun"])
+    end
+
+    it "accepts each slash-separated variant of the text" do
+      t = build(:translation, text: "beautiful / nice", alternates: nil)
+      expect(t.accepted_answers).to include("beautiful / nice", "beautiful", "nice")
+    end
+
+    it "combines slash variants with alternates, without duplicates" do
+      t = build(:translation, text: "quiet / still", alternates: "still | calm")
+      expect(t.accepted_answers).to eq(["quiet / still", "quiet", "still", "calm"])
+    end
+  end
 end
